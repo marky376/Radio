@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classic 105 FM - Local Stream Player</tit        <div class="info">
+    <title>Classic 105 FM - Radio Player</title>
+          <div class="info">
             <strong>Stream Info:</strong>
             <div class="stream-url" id="streamUrl">https://atunwadigital.streamguys1.com/classic105</div>
             <small style="display:block; margin-top:8px; color:#666;">
-                📡 Direct stream (Icecast setup pending)
+                📡 Direct stream from Classic 105 FM
             </small>
-        </div>  <style>
+        </div>e>
         * {
             margin: 0;
             padding: 0;
@@ -290,17 +291,6 @@
             status.textContent = message;
             status.className = `status ${type}`;
         }
-
-        // Check if Icecast is accessible
-        fetch('http://localhost:8000/status-json.xsl')
-            .then(response => response.json())
-            .then(data => {
-                console.log('Icecast status:', data);
-                updateStatus('✅ Icecast server detected. Ready to play!', '');
-            })
-            .catch(() => {
-                updateStatus('⚠️ Icecast server not detected. Please start Icecast first.', 'error');
-            });
     </script>
 </body>
 </html>
