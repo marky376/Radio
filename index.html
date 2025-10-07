@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic 105 FM - Local Stream Player</tit        <div class="info">
+            <strong>Stream Info:</strong>
+            <div class="stream-url" id="streamUrl">https://atunwadigital.streamguys1.com/classic105</div>
+            <small style="display:block; margin-top:8px; color:#666;">
+                📡 Direct stream (Icecast setup pending)
+            </small>
+        </div>  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .player-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .tagline {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .controls {
+            margin: 30px 0;
+        }
+
+        .play-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .play-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status.playing {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .volume-control {
+            margin: 20px 0;
+        }
+
+        .volume-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #004085;
+        }
+
+        .stream-url {
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            background: #fff;
+            padding: 8px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <div class="logo">📻</div>
+        <h1>Classic 105 FM</h1>
+        <p class="tagline">Your Local Radio Stream</p>
+
+        <div class="controls">
+            <button class="play-button" id="playButton" title="Play/Pause">
+                ▶️
+            </button>
+        </div>
+
+        <div class="status" id="status">
+            Click play to start streaming
+        </div>
+
+        <div class="volume-control">
+            <label for="volume">🔊 Volume</label>
+            <input type="range" id="volume" class="volume-slider" min="0" max="100" value="70">
+        </div>
+
+        <div class="info">
+            <strong>Stream Info:</strong>
+            <div class="stream-url" id="streamUrl">http://localhost:8000/classic105</div>
+            <small style="display:block; margin-top:8px; color:#666;">
+                � Source: atunwadigital.streamguys1.com/classic105
+            </small>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" preload="none"></audio>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playButton = document.getElementById('playButton');
+        const status = document.getElementById('status');
+        const volumeSlider = document.getElementById('volume');
+        
+        // Direct stream (bypassing Icecast for now)
+        // Change back to 'http://localhost:8000/classic105' once Icecast is running
+        const streamUrl = 'https://atunwadigital.streamguys1.com/classic105';
+
+        let isPlaying = false;
+
+        // Set the audio source
+        audioPlayer.src = streamUrl;
+
+        // Set initial volume
+        audioPlayer.volume = volumeSlider.value / 100;
+
+        // Play/Pause functionality
+        playButton.addEventListener('click', () => {
+            if (isPlaying) {
+                audioPlayer.pause();
+                playButton.textContent = '▶️';
+                status.textContent = 'Paused';
+                status.className = 'status';
+                isPlaying = false;
+            } else {
+                updateStatus('Connecting to stream...', 'loading');
+                playButton.disabled = true;
+                
+                audioPlayer.play().then(() => {
+                    playButton.textContent = '⏸️';
+                    updateStatus('🎵 Now Playing: Classic 105 FM', 'playing');
+                    playButton.disabled = false;
+                    isPlaying = true;
+                }).catch(error => {
+                    console.error('Playback error:', error);
+                    updateStatus('❌ Cannot connect to stream. Is Icecast running?', 'error');
+                    playButton.disabled = false;
+                    isPlaying = false;
+                });
+            }
+        });
+
+        // Volume control
+        volumeSlider.addEventListener('input', (e) => {
+            audioPlayer.volume = e.target.value / 100;
+        });
+
+        // Audio events
+        audioPlayer.addEventListener('waiting', () => {
+            updateStatus('Buffering...', 'loading');
+        });
+
+        audioPlayer.addEventListener('playing', () => {
+            updateStatus('🎵 Now Playing: Classic 105 FM', 'playing');
+        });
+
+        audioPlayer.addEventListener('error', (e) => {
+            console.error('Stream error:', e);
+            updateStatus('❌ Stream error. Check if Icecast is running and configured correctly.', 'error');
+            playButton.disabled = false;
+            playButton.textContent = '▶️';
+            isPlaying = false;
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            // Streams shouldn't end, but if they do...
+            playButton.textContent = '▶️';
+            updateStatus('Stream ended', 'error');
+            isPlaying = false;
+        });
+
+        function updateStatus(message, type = '') {
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        // Check if Icecast is accessible
+        fetch('http://localhost:8000/status-json.xsl')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Icecast status:', data);
+                updateStatus('✅ Icecast server detected. Ready to play!', '');
+            })
+            .catch(() => {
+                updateStatus('⚠️ Icecast server not detected. Please start Icecast first.', 'error');
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "classic105-radio-player",
+  "version": "1.0.0",
+  "description": "Live streaming player for Classic 105 FM Kenya",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo 'Open index.html in your browser'"
+  },
+  "keywords": ["radio", "classic105", "streaming", "kenya", "music"],
+  "author": "",
+  "license": "MIT"
+}

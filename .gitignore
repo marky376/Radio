@@ -1,0 +1,24 @@
+# Icecast configuration files
+*.xml
+icecast-*.xml
+
+# PowerShell scripts (not needed for web deployment)
+*.ps1
+
+# Documentation files (keep only main README)
+INSTALLATION.md
+MANUAL-CONFIG-EDIT.txt
+FINAL-STEPS.md
+SETUP-COMPLETE.md
+QUICKSTART.md
+stream-url-notes.txt
+
+# Test files
+test-stream.html
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
