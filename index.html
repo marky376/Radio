@@ -3,14 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classic 105 FM - Radio Player</title>
-          <div class="info">
-            <strong>Stream Info:</strong>
-            <div class="stream-url" id="streamUrl">https://atunwadigital.streamguys1.com/classic105</div>
-            <small style="display:block; margin-top:8px; color:#666;">
-                📡 Direct stream from Classic 105 FM
-            </small>
-        </div>e>
+    <title>Classic 105 FM - Live Radio</title>
+    <style>
         * {
             margin: 0;
             padding: 0;
@@ -18,74 +12,184 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            overflow-x: hidden;
         }
 
         .player-container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            max-width: 450px;
             width: 100%;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
             text-align: center;
         }
 
+        .player-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f, #c44569, #a83279, #7e22ce);
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
         .logo {
-            width: 150px;
-            height: 150px;
-            margin: 0 auto 20px;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 48px;
+            font-size: 60px;
             color: white;
-            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+            position: relative;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            animation: ripple 2s ease-out infinite;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
 
         .tagline {
-            color: #666;
+            color: #718096;
+            margin-bottom: 35px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .now-playing {
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            padding: 16px 20px;
+            border-radius: 15px;
             margin-bottom: 30px;
-            font-size: 14px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .now-playing-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .now-playing-text {
+            font-size: 15px;
+            color: #374151;
+            font-weight: 600;
         }
 
         .controls {
-            margin: 30px 0;
+            margin: 35px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
         }
 
         .play-button {
-            width: 80px;
-            height: 80px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
             border: none;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            font-size: 32px;
+            font-size: 36px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
 
         .play-button:hover {
-            transform: scale(1.1);
-            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+            transform: scale(1.08);
+            box-shadow: 0 15px 45px rgba(102, 126, 234, 0.6);
+        }
+
+        .play-button:hover::before {
+            opacity: 0.3;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0;
+            }
         }
 
         .play-button:active {
@@ -93,92 +197,204 @@
         }
 
         .play-button:disabled {
-            opacity: 0.5;
+            opacity: 0.6;
             cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .play-button.playing {
+            animation: playing-pulse 2s ease infinite;
+        }
+
+        @keyframes playing-pulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+            50% { box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6); }
         }
 
         .status {
-            margin: 20px 0;
-            padding: 15px;
-            background: #f0f0f0;
-            border-radius: 10px;
-            color: #333;
+            margin: 25px 0;
+            padding: 14px 18px;
+            background: #f7fafc;
+            border-radius: 12px;
+            color: #4a5568;
             font-size: 14px;
             font-weight: 500;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
         }
 
         .status.playing {
-            background: #d4edda;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
             color: #155724;
+            border-color: #c3e6cb;
+            animation: statusFadeIn 0.4s ease;
         }
 
         .status.error {
-            background: #f8d7da;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
             color: #721c24;
+            border-color: #f5c6cb;
+            animation: shake 0.5s ease;
         }
 
         .status.loading {
-            background: #fff3cd;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
             color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        @keyframes statusFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
         }
 
         .volume-control {
-            margin: 20px 0;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+
+        .volume-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .volume-value {
+            color: #667eea;
+            font-size: 14px;
         }
 
         .volume-slider {
             width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: #ddd;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
             outline: none;
             -webkit-appearance: none;
+            position: relative;
         }
 
         .volume-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
-            background: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 3px 12px rgba(102, 126, 234, 0.6);
         }
 
         .volume-slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
-            background: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             cursor: pointer;
             border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .volume-slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
         }
 
         .info {
-            margin-top: 20px;
-            padding: 15px;
-            background: #e7f3ff;
-            border-radius: 10px;
+            margin-top: 25px;
+            padding: 18px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            border-radius: 15px;
             font-size: 12px;
-            color: #004085;
+            color: #4c1d95;
+            border: 1px solid #c4b5fd;
+        }
+
+        .info strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #5b21b6;
         }
 
         .stream-url {
             margin-top: 10px;
-            font-family: 'Courier New', monospace;
-            background: #fff;
-            padding: 8px;
-            border-radius: 5px;
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 12px;
+            border-radius: 8px;
             word-break: break-all;
+            font-size: 11px;
+            color: #5b21b6;
+            border: 1px solid rgba(91, 33, 182, 0.2);
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .loading {
-            animation: pulse 1.5s ease-in-out infinite;
+        .player-container > * {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .player-container > *:nth-child(2) { animation-delay: 0.1s; }
+        .player-container > *:nth-child(3) { animation-delay: 0.2s; }
+        .player-container > *:nth-child(4) { animation-delay: 0.3s; }
+        .player-container > *:nth-child(5) { animation-delay: 0.4s; }
+        .player-container > *:nth-child(6) { animation-delay: 0.5s; }
+        .player-container > *:nth-child(7) { animation-delay: 0.6s; }
+
+        @media (max-width: 480px) {
+            .player-container {
+                padding: 35px 25px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .logo {
+                width: 120px;
+                height: 120px;
+                font-size: 50px;
+            }
+
+            .play-button {
+                width: 75px;
+                height: 75px;
+                font-size: 30px;
+            }
         }
     </style>
 </head>
@@ -186,7 +402,12 @@
     <div class="player-container">
         <div class="logo">📻</div>
         <h1>Classic 105 FM</h1>
-        <p class="tagline">Your Local Radio Stream</p>
+        <p class="tagline">Your Favorite Hits, Live 24/7</p>
+
+        <div class="now-playing">
+            <span class="now-playing-label">NOW PLAYING</span>
+            <span class="now-playing-text" id="nowPlaying">Classic 105 FM</span>
+        </div>
 
         <div class="controls">
             <button class="play-button" id="playButton" title="Play/Pause">
@@ -195,19 +416,22 @@
         </div>
 
         <div class="status" id="status">
-            Click play to start streaming
+            Ready to play - Click the button above
         </div>
 
         <div class="volume-control">
-            <label for="volume">🔊 Volume</label>
+            <div class="volume-label">
+                <span>🔊 Volume</span>
+                <span class="volume-value" id="volumeValue">70%</span>
+            </div>
             <input type="range" id="volume" class="volume-slider" min="0" max="100" value="70">
         </div>
 
         <div class="info">
-            <strong>Stream Info:</strong>
-            <div class="stream-url" id="streamUrl">http://localhost:8000/classic105</div>
-            <small style="display:block; margin-top:8px; color:#666;">
-                � Source: atunwadigital.streamguys1.com/classic105
+            <strong>📡 Stream Information</strong>
+            <div class="stream-url">https://atunwadigital.streamguys1.com/classic105</div>
+            <small style="display:block; margin-top:10px; opacity:0.8;">
+                Live stream • 192 kbps • MP3
             </small>
         </div>
     </div>
@@ -219,11 +443,10 @@
         const playButton = document.getElementById('playButton');
         const status = document.getElementById('status');
         const volumeSlider = document.getElementById('volume');
+        const volumeValue = document.getElementById('volumeValue');
+        const nowPlaying = document.getElementById('nowPlaying');
         
-        // Direct stream (bypassing Icecast for now)
-        // Change back to 'http://localhost:8000/classic105' once Icecast is running
         const streamUrl = 'https://atunwadigital.streamguys1.com/classic105';
-
         let isPlaying = false;
 
         // Set the audio source
@@ -237,21 +460,27 @@
             if (isPlaying) {
                 audioPlayer.pause();
                 playButton.textContent = '▶️';
+                playButton.classList.remove('playing');
                 status.textContent = 'Paused';
                 status.className = 'status';
+                nowPlaying.textContent = 'Paused';
                 isPlaying = false;
             } else {
                 updateStatus('Connecting to stream...', 'loading');
                 playButton.disabled = true;
+                nowPlaying.textContent = 'Connecting...';
                 
                 audioPlayer.play().then(() => {
                     playButton.textContent = '⏸️';
-                    updateStatus('🎵 Now Playing: Classic 105 FM', 'playing');
+                    playButton.classList.add('playing');
+                    updateStatus('🎵 Live - Classic 105 FM is playing!', 'playing');
                     playButton.disabled = false;
+                    nowPlaying.textContent = 'Classic 105 FM Live';
                     isPlaying = true;
                 }).catch(error => {
                     console.error('Playback error:', error);
-                    updateStatus('❌ Cannot connect to stream. Is Icecast running?', 'error');
+                    updateStatus('❌ Could not connect to stream', 'error');
+                    nowPlaying.textContent = 'Connection Error';
                     playButton.disabled = false;
                     isPlaying = false;
                 });
@@ -260,7 +489,9 @@
 
         // Volume control
         volumeSlider.addEventListener('input', (e) => {
-            audioPlayer.volume = e.target.value / 100;
+            const volume = e.target.value;
+            audioPlayer.volume = volume / 100;
+            volumeValue.textContent = volume + '%';
         });
 
         // Audio events
@@ -269,21 +500,25 @@
         });
 
         audioPlayer.addEventListener('playing', () => {
-            updateStatus('🎵 Now Playing: Classic 105 FM', 'playing');
+            updateStatus('🎵 Live - Classic 105 FM is playing!', 'playing');
+            nowPlaying.textContent = 'Classic 105 FM Live';
         });
 
         audioPlayer.addEventListener('error', (e) => {
             console.error('Stream error:', e);
-            updateStatus('❌ Stream error. Check if Icecast is running and configured correctly.', 'error');
+            updateStatus('❌ Stream error - Please try again', 'error');
             playButton.disabled = false;
             playButton.textContent = '▶️';
+            playButton.classList.remove('playing');
+            nowPlaying.textContent = 'Connection Error';
             isPlaying = false;
         });
 
         audioPlayer.addEventListener('ended', () => {
-            // Streams shouldn't end, but if they do...
             playButton.textContent = '▶️';
+            playButton.classList.remove('playing');
             updateStatus('Stream ended', 'error');
+            nowPlaying.textContent = 'Stream Ended';
             isPlaying = false;
         });
 
@@ -291,6 +526,14 @@
             status.textContent = message;
             status.className = `status ${type}`;
         }
+
+        // Add keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                playButton.click();
+            }
+        });
     </script>
 </body>
 </html>
