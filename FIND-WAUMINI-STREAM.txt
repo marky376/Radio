@@ -1,0 +1,50 @@
+========================================
+HOW TO FIND RADIO WAUMINI STREAM URL
+========================================
+
+METHOD 1: Use Radio Garden (EASIEST)
+-------------------------------------
+1. Radio Garden is now open in your browser
+2. Press F12 to open Developer Tools
+3. Click on the "Network" tab
+4. Click "Play" on Radio Waumini
+5. Look for entries with ".mp3" or "stream" in the Name column
+6. Right-click on the streaming file → Copy → Copy URL
+7. Paste the URL below and test it
+
+
+METHOD 2: Use Radio Waumini Website
+-------------------------------------
+1. Go to: https://www.radiowaumini.co.ke/
+2. Press F12 to open Developer Tools
+3. Go to Network tab
+4. Click on "Media" filter (or "All")
+5. Click the "Listen Live" button on the website
+6. Look for audio streams in the Network tab
+7. Right-click → Copy URL
+
+
+METHOD 3: Common Radio Waumini URLs to Try
+-------------------------------------
+Try these URLs one by one:
+
+https://s3.radio.co/s77d4b842f/listen
+http://streaming.radio.co/s77d4b842f/listen
+https://usa15.fastcast4u.com/proxy/waumini
+http://cast.magicstreams.gr:8010/stream
+
+
+TO TEST A URL:
+-------------------------------------
+Run this command in PowerShell:
+
+.\test-station-url.ps1 -TestUrl "PASTE_URL_HERE"
+
+
+ONCE YOU FIND THE WORKING URL:
+-------------------------------------
+1. Copy the working stream URL
+2. Tell me the URL
+3. I'll add it to your radio player with a station selector!
+
+========================================
