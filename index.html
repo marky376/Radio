@@ -399,35 +399,6 @@
             transform: scale(1.2);
         }
 
-        .info {
-            margin-top: 25px;
-            padding: 18px;
-            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
-            border-radius: 15px;
-            font-size: 12px;
-            color: #4c1d95;
-            border: 1px solid #c4b5fd;
-        }
-
-        .info strong {
-            display: block;
-            margin-bottom: 10px;
-            font-size: 13px;
-            color: #5b21b6;
-        }
-
-        .stream-url {
-            margin-top: 10px;
-            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
-            background: rgba(255, 255, 255, 0.8);
-            padding: 10px 12px;
-            border-radius: 8px;
-            word-break: break-all;
-            font-size: 11px;
-            color: #5b21b6;
-            border: 1px solid rgba(91, 33, 182, 0.2);
-        }
-
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -490,7 +461,7 @@
             <button class="station-btn" data-station="waumini">
                 <span class="station-icon">🙏</span>
                 <span class="station-details">
-                    <span class="station-btn-name">Hope FM</span>
+                    <span class="station-btn-name">Waumini FM</span>
                     <span class="station-btn-freq">88.3 FM</span>
                 </span>
             </button>
@@ -518,14 +489,6 @@
             </div>
             <input type="range" id="volume" class="volume-slider" min="0" max="100" value="70">
         </div>
-
-        <div class="info">
-            <strong>📡 Stream Information</strong>
-            <div class="stream-url" id="streamUrl">https://atunwadigital.streamguys1.com/classic105</div>
-            <small style="display:block; margin-top:10px; opacity:0.8;" id="streamInfo">
-                Live stream • 192 kbps • MP3
-            </small>
-        </div>
     </div>
 
     <audio id="audioPlayer" preload="none"></audio>
@@ -539,8 +502,6 @@
         const nowPlaying = document.getElementById('nowPlaying');
         const stationName = document.getElementById('stationName');
         const stationTagline = document.getElementById('stationTagline');
-        const streamUrl = document.getElementById('streamUrl');
-        const streamInfo = document.getElementById('streamInfo');
         const stationButtons = document.querySelectorAll('.station-btn');
         
         // Station configurations
@@ -549,14 +510,12 @@
                 name: 'Classic 105 FM',
                 tagline: 'Your Favorite Hits, Live 24/7',
                 url: 'https://atunwadigital.streamguys1.com/classic105',
-                info: 'Live stream • 192 kbps • MP3',
                 freq: '105.2 FM'
             },
             waumini: {
-                name: 'Hope FM',
+                name: 'Waumini FM',
                 tagline: 'Radio Waumini 88.3 - Inspiring Lives',
-                url: 'https://a5.asurahosting.com:7530/radio.mp3',
-                info: 'Live stream • 128 kbps • MP3',
+                url: 'https://stream.zeno.fm/gvk894g072quv',
                 freq: '88.3 FM'
             }
         };
@@ -590,8 +549,6 @@
                 
                 stationName.textContent = stationData.name;
                 stationTagline.textContent = stationData.tagline;
-                streamUrl.textContent = stationData.url;
-                streamInfo.textContent = stationData.info;
                 audioPlayer.src = stationData.url;
                 
                 // Reset play button
