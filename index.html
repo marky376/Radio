@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kenya Radio - Classic 105 & Hope FM 88.3</title>
+    <title>Kenya Radio - Classic 105, Hope FM, Waumini & Kiss FM</title>
     <style>
         * {
             margin: 0;
@@ -110,23 +110,25 @@
 
         .station-selector {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 25px;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .station-btn {
             flex: 1;
-            max-width: 180px;
+            min-width: 120px;
+            max-width: 140px;
             background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
             border: 2px solid #e2e8f0;
             border-radius: 15px;
-            padding: 16px 12px;
+            padding: 14px 10px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             font-family: inherit;
         }
 
@@ -153,7 +155,7 @@
         }
 
         .station-icon {
-            font-size: 28px;
+            font-size: 24px;
             transition: transform 0.3s ease;
         }
 
@@ -165,7 +167,7 @@
         }
 
         .station-btn-name {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: #1a202c;
             text-align: left;
@@ -458,11 +460,25 @@
                     <span class="station-btn-freq">105.2 FM</span>
                 </span>
             </button>
-            <button class="station-btn" data-station="waumini">
+            <button class="station-btn" data-station="hopefm">
                 <span class="station-icon">🙏</span>
+                <span class="station-details">
+                    <span class="station-btn-name">Hope FM</span>
+                    <span class="station-btn-freq">93.3 FM</span>
+                </span>
+            </button>
+            <button class="station-btn" data-station="waumini">
+                <span class="station-icon">✝️</span>
                 <span class="station-details">
                     <span class="station-btn-name">Waumini FM</span>
                     <span class="station-btn-freq">88.3 FM</span>
+                </span>
+            </button>
+            <button class="station-btn" data-station="kissfm">
+                <span class="station-icon">💋</span>
+                <span class="station-details">
+                    <span class="station-btn-name">Kiss FM</span>
+                    <span class="station-btn-freq">100.3 FM</span>
                 </span>
             </button>
         </div>
@@ -512,11 +528,23 @@
                 url: 'https://atunwadigital.streamguys1.com/classic105',
                 freq: '105.2 FM'
             },
+            hopefm: {
+                name: 'Hope FM',
+                tagline: 'Hope FM 93.3 - Inspiring Lives',
+                url: 'https://a5.asurahosting.com:7530/radio.mp3',
+                freq: '93.3 FM'
+            },
             waumini: {
                 name: 'Waumini FM',
                 tagline: 'Radio Waumini 88.3 - Inspiring Lives',
                 url: 'https://stream.zeno.fm/gvk894g072quv',
                 freq: '88.3 FM'
+            },
+            kissfm: {
+                name: 'Kiss FM',
+                tagline: 'Kiss 100 - The Beat of Nairobi',
+                url: 'https://atunwadigital.streamguys1.com/kiss100fm',
+                freq: '100.3 FM'
             }
         };
 
