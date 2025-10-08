@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classic 105 FM - Live Radio</title>
+    <title>Kenya Radio - Classic 105 & Waumini 88.3</title>
     <style>
         * {
             margin: 0;
@@ -103,9 +103,84 @@
 
         .tagline {
             color: #718096;
-            margin-bottom: 35px;
+            margin-bottom: 25px;
             font-size: 15px;
             font-weight: 500;
+        }
+
+        .station-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .station-btn {
+            flex: 1;
+            max-width: 180px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 16px 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .station-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+            border-color: #c4b5fd;
+        }
+
+        .station-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .station-btn.active .station-icon {
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .station-icon {
+            font-size: 28px;
+            transition: transform 0.3s ease;
+        }
+
+        .station-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
+
+        .station-btn-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a202c;
+            text-align: left;
+        }
+
+        .station-btn.active .station-btn-name,
+        .station-btn.active .station-btn-freq {
+            color: white;
+        }
+
+        .station-btn-freq {
+            font-size: 11px;
+            font-weight: 500;
+            color: #718096;
+            text-align: left;
         }
 
         .now-playing {
@@ -401,8 +476,25 @@
 <body>
     <div class="player-container">
         <div class="logo">📻</div>
-        <h1>Classic 105 FM</h1>
-        <p class="tagline">Your Favorite Hits, Live 24/7</p>
+        <h1 id="stationName">Classic 105 FM</h1>
+        <p class="tagline" id="stationTagline">Your Favorite Hits, Live 24/7</p>
+
+        <div class="station-selector">
+            <button class="station-btn active" data-station="classic105">
+                <span class="station-icon">🎵</span>
+                <span class="station-details">
+                    <span class="station-btn-name">Classic 105</span>
+                    <span class="station-btn-freq">105.2 FM</span>
+                </span>
+            </button>
+            <button class="station-btn" data-station="waumini">
+                <span class="station-icon">🙏</span>
+                <span class="station-details">
+                    <span class="station-btn-name">Radio Waumini</span>
+                    <span class="station-btn-freq">88.3 FM</span>
+                </span>
+            </button>
+        </div>
 
         <div class="now-playing">
             <span class="now-playing-label">NOW PLAYING</span>
@@ -429,8 +521,8 @@
 
         <div class="info">
             <strong>📡 Stream Information</strong>
-            <div class="stream-url">https://atunwadigital.streamguys1.com/classic105</div>
-            <small style="display:block; margin-top:10px; opacity:0.8;">
+            <div class="stream-url" id="streamUrl">https://atunwadigital.streamguys1.com/classic105</div>
+            <small style="display:block; margin-top:10px; opacity:0.8;" id="streamInfo">
                 Live stream • 192 kbps • MP3
             </small>
         </div>
@@ -445,18 +537,80 @@
         const volumeSlider = document.getElementById('volume');
         const volumeValue = document.getElementById('volumeValue');
         const nowPlaying = document.getElementById('nowPlaying');
+        const stationName = document.getElementById('stationName');
+        const stationTagline = document.getElementById('stationTagline');
+        const streamUrl = document.getElementById('streamUrl');
+        const streamInfo = document.getElementById('streamInfo');
+        const stationButtons = document.querySelectorAll('.station-btn');
         
-        const streamUrl = 'https://atunwadigital.streamguys1.com/classic105';
-        let isPlaying = false;
+        // Station configurations
+        const stations = {
+            classic105: {
+                name: 'Classic 105 FM',
+                tagline: 'Your Favorite Hits, Live 24/7',
+                url: 'https://atunwadigital.streamguys1.com/classic105',
+                info: 'Live stream • 192 kbps • MP3',
+                freq: '105.2 FM'
+            },
+            waumini: {
+                name: 'Radio Waumini',
+                tagline: 'Hope FM - Inspiring Lives',
+                url: 'https://a5.asurahosting.com:7530/radio.mp3',
+                info: 'Live stream • 128 kbps • MP3',
+                freq: '88.3 FM'
+            }
+        };
 
-        // Set the audio source
-        audioPlayer.src = streamUrl;
+        let currentStation = 'classic105';
+        let isPlaying = false;
 
         // Set initial volume
         audioPlayer.volume = volumeSlider.value / 100;
 
+        // Station selection
+        stationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const station = button.dataset.station;
+                
+                if (station === currentStation) return;
+                
+                // Stop current playback
+                if (isPlaying) {
+                    audioPlayer.pause();
+                    isPlaying = false;
+                }
+                
+                // Update UI
+                stationButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Switch station
+                currentStation = station;
+                const stationData = stations[station];
+                
+                stationName.textContent = stationData.name;
+                stationTagline.textContent = stationData.tagline;
+                streamUrl.textContent = stationData.url;
+                streamInfo.textContent = stationData.info;
+                audioPlayer.src = stationData.url;
+                
+                // Reset play button
+                playButton.textContent = '▶️';
+                playButton.classList.remove('playing');
+                updateStatus(`Ready to play ${stationData.name}`, '');
+                nowPlaying.textContent = stationData.name;
+                
+                // Auto-play new station
+                setTimeout(() => {
+                    playButton.click();
+                }, 300);
+            });
+        });
+
         // Play/Pause functionality
         playButton.addEventListener('click', () => {
+            const stationData = stations[currentStation];
+            
             if (isPlaying) {
                 audioPlayer.pause();
                 playButton.textContent = '▶️';
@@ -473,9 +627,9 @@
                 audioPlayer.play().then(() => {
                     playButton.textContent = '⏸️';
                     playButton.classList.add('playing');
-                    updateStatus('🎵 Live - Classic 105 FM is playing!', 'playing');
+                    updateStatus(`🎵 Live - ${stationData.name} is playing!`, 'playing');
                     playButton.disabled = false;
-                    nowPlaying.textContent = 'Classic 105 FM Live';
+                    nowPlaying.textContent = `${stationData.name} Live`;
                     isPlaying = true;
                 }).catch(error => {
                     console.error('Playback error:', error);
@@ -500,8 +654,9 @@
         });
 
         audioPlayer.addEventListener('playing', () => {
-            updateStatus('🎵 Live - Classic 105 FM is playing!', 'playing');
-            nowPlaying.textContent = 'Classic 105 FM Live';
+            const stationData = stations[currentStation];
+            updateStatus(`🎵 Live - ${stationData.name} is playing!`, 'playing');
+            nowPlaying.textContent = `${stationData.name} Live`;
         });
 
         audioPlayer.addEventListener('error', (e) => {
