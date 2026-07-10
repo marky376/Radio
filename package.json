@@ -1,6 +1,6 @@
 {
   "name": "classic105-radio-player",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Live streaming player for Classic 105 FM Kenya",
   "main": "index.html",
   "scripts": {
