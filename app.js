@@ -1,7 +1,8 @@
 // ===== Config =====
 const STORAGE_KEYS = {
     FAVORITES: 'radioFavorites',
-    VOLUME: 'radioVolume'
+    VOLUME: 'radioVolume',
+    LAST_STATION: 'radioLastStation'
 };
 
 const MAX_RETRIES = 4;
@@ -258,14 +259,23 @@ const nowPlaying = document.getElementById('nowPlaying');
 const stationName = document.getElementById('stationName');
 const stationTagline = document.getElementById('stationTagline');
 const stationSelector = document.getElementById('stationSelector');
+const stationSearchInput = document.getElementById('stationSearch');
+const tabButtons = document.querySelectorAll('.tab-btn');
 
 // ===== State =====
-let currentStation = 'classic105';
+let currentStation = loadLastStation();
 let isPlaying = false;
 let streamHealthy = false;
 let retryCount = 0;
 let watchdogTimer = null;
 let favorites = loadFavorites();
+let activeTab = 'all';
+let searchQuery = '';
+// Seeded with stations currently confirmed flaky/offline so users see a label
+// before clicking, not just after waiting through 4 failed retries. Remove a
+// key here (or wait for it to auto-clear on a successful play) once it's
+// reliably back up.
+let failedStations = new Set(['heroradio', 'ghettoradio']);
 
 // ===== Favorites (persisted) =====
 function loadFavorites() {
@@ -296,10 +306,40 @@ function toggleFavorite(key) {
     renderStations();
 }
 
+// ===== Last-played station (persisted) =====
+function loadLastStation() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEYS.LAST_STATION);
+        return (saved && stations[saved]) ? saved : 'classic105';
+    } catch (e) {
+        return 'classic105';
+    }
+}
+
+function saveLastStation(key) {
+    try {
+        localStorage.setItem(STORAGE_KEYS.LAST_STATION, key);
+    } catch (e) {
+        // localStorage unavailable - fail silently
+    }
+}
+
 // ===== Station rendering =====
-function orderedStationKeys() {
+function visibleStationKeys() {
     const keys = Object.keys(stations);
-    return keys.slice().sort((a, b) => {
+    const query = searchQuery.trim().toLowerCase();
+
+    const filtered = keys.filter(key => {
+        if (activeTab === 'favorites' && !favorites.includes(key)) return false;
+        if (query) {
+            const data = stations[key];
+            const haystack = (data.name + ' ' + data.freq).toLowerCase();
+            if (!haystack.includes(query)) return false;
+        }
+        return true;
+    });
+
+    return filtered.sort((a, b) => {
         const aFav = favorites.includes(a) ? 0 : 1;
         const bFav = favorites.includes(b) ? 0 : 1;
         if (aFav !== bFav) return aFav - bFav;
@@ -309,7 +349,21 @@ function orderedStationKeys() {
 
 function renderStations() {
     stationSelector.innerHTML = '';
-    orderedStationKeys().forEach(key => {
+    const keys = visibleStationKeys();
+
+    if (keys.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'station-empty';
+        if (activeTab === 'favorites' && favorites.length === 0) {
+            empty.textContent = 'No favorites yet — tap ☆ on any station to pin it here.';
+        } else {
+            empty.textContent = `No stations match "${searchQuery}".`;
+        }
+        stationSelector.appendChild(empty);
+        return;
+    }
+
+    keys.forEach(key => {
         const data = stations[key];
         const isFav = favorites.includes(key);
 
@@ -336,17 +390,36 @@ function renderStations() {
         details.innerHTML = `
             <span class="station-btn-name">${data.name}</span>
             <span class="station-btn-freq">${data.freq}</span>
+            ${failedStations.has(key) ? '<span class="station-status-note">⚠️ May be down</span>' : ''}
         `;
 
         btn.appendChild(star);
         btn.appendChild(icon);
         btn.appendChild(details);
 
+        if (failedStations.has(key)) {
+            btn.title = 'This station has been unreliable recently - it may take a few tries to connect';
+        }
+
         btn.addEventListener('click', () => selectStation(key));
 
         stationSelector.appendChild(btn);
     });
 }
+
+// ===== Search & tabs =====
+stationSearchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderStations();
+});
+
+tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+        renderStations();
+    });
+});
 
 function selectStation(key) {
     if (key === currentStation) return;
@@ -365,6 +438,7 @@ function selectStation(key) {
 
     currentStation = key;
     const data = stations[key];
+    saveLastStation(key);
 
     stationName.textContent = data.name;
     stationTagline.textContent = data.tagline;
@@ -446,6 +520,10 @@ function retryOrGiveUp() {
         playButton.classList.remove('playing');
         isPlaying = false;
         retryCount = 0;
+        if (!failedStations.has(currentStation)) {
+            failedStations.add(currentStation);
+            renderStations();
+        }
         return;
     }
 
@@ -504,6 +582,11 @@ audioPlayer.addEventListener('playing', () => {
     updateStatus(`🎵 Live - ${data.name} is playing!`, 'playing');
     nowPlaying.textContent = `${data.name} Live`;
     isPlaying = true;
+
+    if (failedStations.has(currentStation)) {
+        failedStations.delete(currentStation);
+        renderStations();
+    }
 });
 
 audioPlayer.addEventListener('error', (e) => {
@@ -547,4 +630,7 @@ document.addEventListener('keydown', (e) => {
 
 // ===== Init =====
 renderStations();
+stationName.textContent = stations[currentStation].name;
+stationTagline.textContent = stations[currentStation].tagline;
+nowPlaying.textContent = stations[currentStation].name;
 audioPlayer.src = stations[currentStation].url; // fixes: play button previously failed on first click (no src set)
