@@ -1,11 +1,17 @@
-const CACHE_NAME = 'kenya-radio-v1.1.0';
+const CACHE_NAME = 'radio254-v1.1.1';
 const APP_SHELL = [
     './',
     './index.html',
     './styles.css',
     './app.js',
     './manifest.json',
-    './icon.svg'
+    './privacy.html',
+    './icons/launchericon-48x48.png',
+    './icons/launchericon-72x72.png',
+    './icons/launchericon-96x96.png',
+    './icons/launchericon-144x144.png',
+    './icons/launchericon-192x192.png',
+    './icons/launchericon-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +49,16 @@ self.addEventListener('fetch', (event) => {
                     }
                     return response;
                 })
-                .catch(() => cached);
+                .catch(() => {
+                    // Offline and nothing cached for this exact request - if this was a
+                    // page navigation, fall back to the cached app shell instead of a
+                    // browser error page. Streaming audio obviously still needs a live
+                    // connection, but the UI itself should still load.
+                    if (event.request.mode === 'navigate') {
+                        return caches.match('./index.html');
+                    }
+                    return cached;
+                });
             return cached || fetchPromise;
         })
     );

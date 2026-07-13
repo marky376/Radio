@@ -638,6 +638,22 @@ if ('serviceWorker' in navigator) {
 }
 
 // ===== Init =====
+// Handle app shortcut launches (?view=favorites or ?station=key) so the
+// manifest shortcuts actually do something rather than just opening the app.
+const launchParams = new URLSearchParams(window.location.search);
+const launchStation = launchParams.get('station');
+const launchView = launchParams.get('view');
+
+if (launchStation && stations[launchStation]) {
+    currentStation = launchStation;
+    saveLastStation(launchStation);
+}
+
+if (launchView === 'favorites') {
+    activeTab = 'favorites';
+    tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === 'favorites'));
+}
+
 renderStations();
 stationName.textContent = stations[currentStation].name;
 stationTagline.textContent = stations[currentStation].tagline;

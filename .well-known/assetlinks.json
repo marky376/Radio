@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.radio_a5bf.twa",
+    "sha256_cert_fingerprints": ["9C:4E:DE:8E:D2:A7:01:F0:08:57:B7:35:BF:BC:AC:D3:27:87:74:58:DB:C0:0E:9B:08:94:A7:42:3F:73:D8:C1"]
+  }
+}]
