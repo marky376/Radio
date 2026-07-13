@@ -2,7 +2,8 @@
 const STORAGE_KEYS = {
     FAVORITES: 'radioFavorites',
     VOLUME: 'radioVolume',
-    LAST_STATION: 'radioLastStation'
+    LAST_STATION: 'radioLastStation',
+    THEME: 'radioTheme'
 };
 
 const MAX_RETRIES = 4;
@@ -261,6 +262,41 @@ const stationTagline = document.getElementById('stationTagline');
 const stationSelector = document.getElementById('stationSelector');
 const stationSearchInput = document.getElementById('stationSearch');
 const tabButtons = document.querySelectorAll('.tab-btn');
+const themeToggle = document.getElementById('themeToggle');
+
+// ===== Dark mode (persisted, falls back to system preference) =====
+function loadTheme() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (saved === 'dark' || saved === 'light') return saved;
+    } catch (e) {
+        // localStorage unavailable - fall through to system preference
+    }
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+}
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = '☀️';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeToggle.textContent = '🌙';
+    }
+}
+
+let currentTheme = loadTheme();
+applyTheme(currentTheme);
+
+themeToggle.addEventListener('click', () => {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(currentTheme);
+    try {
+        localStorage.setItem(STORAGE_KEYS.THEME, currentTheme);
+    } catch (e) {
+        // localStorage unavailable - fail silently
+    }
+});
 
 // ===== State =====
 let currentStation = loadLastStation();
