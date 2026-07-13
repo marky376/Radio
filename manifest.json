@@ -1,0 +1,19 @@
+{
+  "name": "Kenya Radio - Live FM Stations",
+  "short_name": "Kenya Radio",
+  "description": "Free, 100% ad-free live streaming for Kenya's favorite FM stations - Classic 105, Hope FM, Kiss FM, Ghetto Radio, and 30 more.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e3c72",
+  "theme_color": "#667eea",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
