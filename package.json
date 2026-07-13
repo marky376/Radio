@@ -1,12 +1,12 @@
 {
-  "name": "classic105-radio-player",
+  "name": "radio254",
   "version": "1.1.0",
-  "description": "Live streaming player for Classic 105 FM Kenya",
+  "description": "Radio254 - free, 100% ad-free live streaming for 34+ Kenyan FM stations",
   "main": "index.html",
   "scripts": {
     "start": "echo 'Open index.html in your browser'"
   },
-  "keywords": ["radio", "classic105", "streaming", "kenya", "music"],
+  "keywords": ["radio", "kenya", "streaming", "fm", "music", "radio254"],
   "author": "",
   "license": "MIT"
 }

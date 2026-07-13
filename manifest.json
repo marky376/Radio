@@ -1,6 +1,7 @@
 {
-  "name": "Kenya Radio - Live FM Stations",
-  "short_name": "Kenya Radio",
+  "id": "/",
+  "name": "Radio254 - Live Kenyan FM Stations",
+  "short_name": "Radio254",
   "description": "Free, 100% ad-free live streaming for Kenya's favorite FM stations - Classic 105, Hope FM, Kiss FM, Ghetto Radio, and 30 more.",
   "start_url": "/",
   "scope": "/",
@@ -8,6 +9,9 @@
   "orientation": "portrait",
   "background_color": "#1e3c72",
   "theme_color": "#667eea",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["music", "entertainment"],
   "icons": [
     {
       "src": "icon.svg",

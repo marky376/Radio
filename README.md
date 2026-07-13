@@ -1,4 +1,4 @@
-# Kenya Radio Player
+# Radio254
 
 A free, 100% ad-free web-based radio player streaming live Kenyan FM stations.
 
