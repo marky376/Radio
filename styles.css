@@ -568,6 +568,23 @@ h1 {
 .player-container > *:nth-child(8) { animation-delay: 0.7s; }
 .player-container > *:nth-child(9) { animation-delay: 0.8s; }
 
+.footer-link {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.footer-link a {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.footer-link a:hover {
+    text-decoration: underline;
+    color: white;
+}
+
 @media (max-width: 480px) {
     .player-container {
         padding: 35px 25px;

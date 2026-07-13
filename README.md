@@ -42,6 +42,20 @@ This is a static site, so any static host works. Easiest path with [Vercel](http
 
 GitHub Pages, Netlify, or Cloudflare Pages work the same way (point them at the repo root, no build command).
 
+## Progressive Web App / Play Store
+
+The app is a PWA (`manifest.json` + `sw.js`), which makes it installable straight from a browser ("Add to Home Screen") and is the required first step before packaging for Google Play.
+
+To publish to Play Store:
+
+1. Deploy to a live HTTPS domain (already done - see Deploying above).
+2. Go to [pwabuilder.com](https://www.pwabuilder.com), enter the live URL, and let it validate the manifest/service worker/icons.
+3. Use its "Package for stores" → Android option to generate a signed `.aab` file. This step also generates the `assetlinks.json` content needed to verify your domain owns the app - host that file at `/.well-known/assetlinks.json` on this same domain.
+4. Create a [Google Play Console](https://play.google.com/console/signup) developer account (one-time $25 fee + identity verification).
+5. Create a new app, upload the `.aab`, fill in the store listing (icon, screenshots, description, privacy policy URL, Data Safety form), and submit for review.
+
+The app itself stores nothing on a server - favorites, volume, and last-played station live only in the browser's `localStorage` - so the Data Safety form can honestly say "No data collected or shared."
+
 ## Adding a station
 
 Add an entry to the `stations` object in `app.js`:
