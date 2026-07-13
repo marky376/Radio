@@ -674,3 +674,31 @@ h1 {
         font-size: 30px;
     }
 }
+
+/* When installed as an app (TWA/PWA "standalone" mode), go edge-to-edge
+   instead of showing a floating card on a colored background - that card
+   look only makes sense inside a browser tab. */
+@media (display-mode: standalone) {
+    body {
+        padding: 0;
+        align-items: flex-start;
+        background: #1e3c72;
+    }
+
+    .player-container {
+        max-width: 100%;
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+        padding: calc(env(safe-area-inset-top, 0px) + 30px) 24px 30px;
+    }
+
+    .player-container::before {
+        border-radius: 0;
+    }
+
+    .theme-toggle {
+        top: calc(env(safe-area-inset-top, 0px) + 14px);
+    }
+}
