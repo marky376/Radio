@@ -567,6 +567,16 @@ h1 {
 .player-container > *:nth-child(7) { animation-delay: 0.6s; }
 .player-container > *:nth-child(8) { animation-delay: 0.7s; }
 .player-container > *:nth-child(9) { animation-delay: 0.8s; }
+.player-container > *:nth-child(10) { animation-delay: 0.9s; }
+.player-container > *:nth-child(11) { animation-delay: 1s; }
+
+.brand {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #a78bfa;
+    margin-bottom: 4px;
+}
 
 .footer-link {
     text-align: center;
