@@ -259,9 +259,9 @@ h1 {
 .station-selector {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 25px;
-    max-height: 340px;
+    max-height: 380px;
     overflow-y: auto;
     padding: 4px 4px 4px 0;
     scrollbar-width: thin;
@@ -287,8 +287,8 @@ h1 {
     width: 100%;
     background: linear-gradient(135deg, var(--surface-muted-start) 0%, var(--surface-muted-end) 100%);
     border: 2px solid var(--border-color);
-    border-radius: 15px;
-    padding: 14px 10px;
+    border-radius: 13px;
+    padding: 10px 8px;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
@@ -321,7 +321,7 @@ h1 {
 }
 
 .station-icon {
-    font-size: 24px;
+    font-size: 20px;
     transition: transform 0.3s ease;
 }
 
@@ -659,11 +659,20 @@ h1 {
 .player-container > *:nth-child(12) { animation-delay: 1.1s; }
 
 .brand {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
     color: #a78bfa;
-    margin-bottom: 4px;
+    margin-bottom: 10px;
+}
+
+.brand::before {
+    content: '📻';
+    font-size: 17px;
+    filter: drop-shadow(0 2px 6px rgba(167, 139, 250, 0.5));
 }
 
 .footer-link {
