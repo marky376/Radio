@@ -274,20 +274,11 @@ const stations = {
         url: 'https://atunwadigital.streamguys1.com/wimwarofm',
         freq: '93.0 FM',
         icon: '🌳'
-    },
-    kameme: {
-        name: 'Kameme FM',
-        tagline: 'Kameme FM 101.1 - Nairobi',
-        // Stream token extracted from Kameme FM's Zeno.FM page URL
-        // (zeno.fm/radio/kameme-fmmn3whr0hx38uv) rather than confirmed by
-        // actually hearing audio - the sandbox this was added from can't
-        // reach stream.zeno.fm directly to verify. Please do a quick
-        // listen-test after this deploys; if it's silent/404s, it's this
-        // token that needs correcting, not a station outage.
-        url: 'https://stream.zeno.fm/mn3whr0hx38uv',
-        freq: '101.1 FM',
-        icon: '🗣️'
     }
+    // Kameme FM (101.1 FM, Nairobi) intentionally left out for now - the
+    // guessed Zeno.FM token 404'd in production (confirmed via a real
+    // browser). Add it back once the correct stream.zeno.fm URL is
+    // confirmed - see README "Adding a station" for the format.
 };
 
 // ===== DOM refs =====

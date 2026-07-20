@@ -4,7 +4,7 @@ A free, 100% ad-free web-based radio player streaming live Kenyan FM stations.
 
 ## Features
 
-- 🎵 Live streaming: 35 Kenyan FM stations, including Classic 105, Hope FM, Waumini FM, Kiss FM, Ghetto Radio, Radio Citizen, Radio Jambo, Capital FM, Homeboyz Radio, Kameme FM, and more
+- 🎵 Live streaming: 34 Kenyan FM stations, including Classic 105, Hope FM, Waumini FM, Kiss FM, Ghetto Radio, Radio Citizen, Radio Jambo, Capital FM, Homeboyz Radio, and more
 - 🚫📢 No ads, ever
 - ⭐ Favorites tab — star a station to pin it, then switch to the Favorites tab to see only your stations
 - 🔍 Search — filter the station list by name or frequency

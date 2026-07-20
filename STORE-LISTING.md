@@ -13,7 +13,7 @@ Kenyan radio, 100% ad-free
 ```
 Huru Radio - free, live Kenyan FM radio. No ads, no login, no data collected. Just press play.
 
-35 stations and counting, including Classic 105, Hope FM, Kiss FM, Ghetto Radio, Radio Citizen, Radio Jambo, Capital FM, Homeboyz Radio, Kass FM, Ramogi FM, Kameme FM, and more - news, music, gospel, and vernacular stations, all in one place.
+34 stations and counting, including Classic 105, Hope FM, Kiss FM, Ghetto Radio, Radio Citizen, Radio Jambo, Capital FM, Homeboyz Radio, Kass FM, Ramogi FM, and more - news, music, gospel, and vernacular stations, all in one place.
 
 WHY HURU RADIO
 
@@ -35,4 +35,4 @@ Have a station you'd like added, or found a bug? We'd love to hear from you.
 ## Notes
 
 - Both fields are plain text - Play Console doesn't render markdown, so paste the text between the triple backticks as-is, not the backticks themselves.
-- The station count ("35 stations") will need updating here if more get added later - same reminder as the README.
+- The station count ("34 stations") will need updating here if more get added later - same reminder as the README.
