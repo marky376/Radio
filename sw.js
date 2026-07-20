@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radio254-v1.1.2';
+const CACHE_NAME = 'huru-radio-v1.2.0';
 const APP_SHELL = [
     './',
     './index.html',

@@ -11,16 +11,16 @@ Kenyan radio, 100% ad-free
 ## Full description (max 4000 characters)
 
 ```
-Radio254 - free, live Kenyan FM radio. No ads, no login, no data collected. Just press play.
+Huru Radio - free, live Kenyan FM radio. No ads, no login, no data collected. Just press play.
 
 34 stations and counting, including Classic 105, Hope FM, Kiss FM, Ghetto Radio, Radio Citizen, Radio Jambo, Capital FM, Homeboyz Radio, Kass FM, Ramogi FM, and more - news, music, gospel, and vernacular stations, all in one place.
 
-WHY RADIO254
+WHY HURU RADIO
 
 - 100% ad-free. No banner ads, no audio ads, no interruptions - ever.
 - No account needed. Open the app and start listening, nothing to sign up for.
 - Nothing collected. We don't run a server that stores your data. Favorites and volume stay on your own device.
-- Smart reconnect. If a stream stalls, Radio254 automatically retries instead of leaving you stuck on a spinning buffer.
+- Smart reconnect. If a stream stalls, Huru Radio automatically retries instead of leaving you stuck on a spinning buffer.
 - Favorites tab. Star your go-to stations and find them instantly.
 - Search. Filter the full station list by name or frequency.
 - Remembers you. Picks up on your last station and volume level every time you open it.

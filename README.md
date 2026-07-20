@@ -1,4 +1,4 @@
-# Radio254
+# Huru Radio
 
 A free, 100% ad-free web-based radio player streaming live Kenyan FM stations.
 

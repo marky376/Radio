@@ -370,6 +370,18 @@ h1 {
     transition: all 0.2s ease;
     z-index: 2;
     padding: 4px;
+    /* Now a real <button> for keyboard accessibility - strip the native
+       button chrome so it still looks like a plain star glyph. */
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    appearance: none;
+}
+
+.favorite-star:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .favorite-star:hover {
@@ -483,6 +495,18 @@ h1 {
     opacity: 0.6;
     cursor: not-allowed;
     transform: scale(1);
+}
+
+/* Shown while connecting or retrying. Deliberately NOT :disabled - the
+   button stays tappable the whole time so a long backed-off retry never
+   traps the user; a click during this state cancels instead of playing. */
+.play-button.connecting {
+    animation: connecting-pulse 1s ease infinite;
+}
+
+@keyframes connecting-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
 }
 
 .play-button.playing {

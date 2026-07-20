@@ -3,11 +3,38 @@ const STORAGE_KEYS = {
     FAVORITES: 'radioFavorites',
     VOLUME: 'radioVolume',
     LAST_STATION: 'radioLastStation',
-    THEME: 'radioTheme'
+    THEME: 'radioTheme',
+    STATION_HEALTH: 'radioStationHealth'
 };
 
-const MAX_RETRIES = 4;
-const RETRY_TIMEOUT_MS = 5000; // if stream isn't healthy within 5s, auto-retry
+// Initial hint shown to first-time visitors before they've generated any
+// playback history of their own on this device. A station keeps this label
+// until the device records an actual successful play - after that, real
+// experience always wins over this static guess.
+const DEFAULT_FLAKY_STATIONS = ['heroradio', 'ghettoradio'];
+
+// How many *consecutive* give-up cycles a previously-unproblematic station
+// needs before we warn the user about it. One bad stretch (a server reboot,
+// a brief outage) shouldn't earn a station a warning label - two in a row
+// is a much stronger signal it's genuinely unreliable right now.
+const FLAKY_THRESHOLD = 2;
+
+// Backed-off retry schedule: the first wait is short (catches quick blips
+// fast), then each subsequent wait grows so slower-to-recover streams get
+// more real time before we give up, capped so a single attempt never waits
+// forever. Waits: 5s, 8.5s, 14.5s, 20s, 20s, 20s ≈ 93s total before the
+// "please try again" message - long enough to ride out most brief origin
+// server hiccups without trapping the user, since the play button stays
+// tappable as a cancel button the whole time (see isConnecting below).
+const RETRY_BASE_TIMEOUT_MS = 5000;
+const RETRY_MAX_TIMEOUT_MS = 20000;
+const RETRY_BACKOFF_FACTOR = 1.7;
+const MAX_RETRIES = 6;
+
+function nextRetryDelay(attemptNumber) {
+    const delay = RETRY_BASE_TIMEOUT_MS * Math.pow(RETRY_BACKOFF_FACTOR, attemptNumber - 1);
+    return Math.min(Math.round(delay), RETRY_MAX_TIMEOUT_MS);
+}
 
 const stations = {
     classic105: {
@@ -307,11 +334,27 @@ let watchdogTimer = null;
 let favorites = loadFavorites();
 let activeTab = 'all';
 let searchQuery = '';
-// Seeded with stations currently confirmed flaky/offline so users see a label
-// before clicking, not just after waiting through 4 failed retries. Remove a
-// key here (or wait for it to auto-clear on a successful play) once it's
-// reliably back up.
-let failedStations = new Set(['heroradio', 'ghettoradio']);
+// Bumped every time a new playback attempt starts (station switch, manual
+// pause, manual replay). Async callbacks (play() rejections, watchdog
+// timers) capture the token that was live when they were scheduled and
+// no-op if it no longer matches - this stops a stale attempt for a station
+// the user has since switched away from from mutating current state.
+let playToken = 0;
+// Bumped every single time audio.play() is actually called (finer-grained
+// than playToken, which only changes on station switch/pause). Needed
+// because retryOrGiveUp() itself calls play() again when the watchdog
+// fires - that reassigns pendingPlayReject-style promise state under the
+// hood, and the *original* play() call's own .catch would otherwise still
+// be live with a matching playToken and fire a second, duplicate retry
+// cycle on top of the watchdog's own. Only the .catch belonging to the
+// most recently issued play() call is allowed to act.
+let currentAttempt = 0;
+// True while a connect attempt or retry cycle is in flight (as opposed to
+// fully idle or actively playing). Drives the "tap to cancel" affordance on
+// the play button during long backed-off retries, and lets the error
+// handler tell a real in-progress failure apart from a stray idle event.
+let isConnecting = false;
+let stationHealth = loadStationHealth();
 
 // ===== Favorites (persisted) =====
 function loadFavorites() {
@@ -340,6 +383,69 @@ function toggleFavorite(key) {
     }
     saveFavorites();
     renderStations();
+}
+
+// ===== Flaky-station flags (persisted, learned from real playback outcomes) =====
+// Per-station: { consecutiveFailures, lastFailureAt, lastSuccessAt }
+function loadStationHealth() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATION_HEALTH);
+        if (raw !== null) return JSON.parse(raw);
+    } catch (e) {
+        // localStorage unavailable - fall through to a blank slate
+    }
+    return {};
+}
+
+function saveStationHealth() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.STATION_HEALTH, JSON.stringify(stationHealth));
+    } catch (e) {
+        // localStorage unavailable - fail silently
+    }
+}
+
+function recordStationSuccess(key) {
+    const entry = stationHealth[key] || { consecutiveFailures: 0, lastFailureAt: null, lastSuccessAt: null };
+    entry.consecutiveFailures = 0;
+    entry.lastSuccessAt = Date.now();
+    stationHealth[key] = entry;
+    saveStationHealth();
+}
+
+function recordStationFailure(key) {
+    const entry = stationHealth[key] || { consecutiveFailures: 0, lastFailureAt: null, lastSuccessAt: null };
+    entry.consecutiveFailures += 1;
+    entry.lastFailureAt = Date.now();
+    stationHealth[key] = entry;
+    saveStationHealth();
+}
+
+function isFlakyStation(key) {
+    const entry = stationHealth[key];
+    if (entry && entry.lastSuccessAt) {
+        // We've confirmed this station works on this device at some point -
+        // trust real experience over the shipped guess from here on.
+        return entry.consecutiveFailures >= FLAKY_THRESHOLD;
+    }
+    if (entry && entry.consecutiveFailures >= FLAKY_THRESHOLD) return true;
+    // No confirmed success yet on this device - fall back to the shipped
+    // hint for stations known to be flaky at release time.
+    return DEFAULT_FLAKY_STATIONS.includes(key);
+}
+
+// Re-renders only if the flaky flag for this station actually changed, so a
+// routine successful play doesn't force an unnecessary list rebuild.
+function handleStationSuccess(key) {
+    const wasFlaky = isFlakyStation(key);
+    recordStationSuccess(key);
+    if (wasFlaky !== isFlakyStation(key)) renderStations();
+}
+
+function handleStationFailure(key) {
+    const wasFlaky = isFlakyStation(key);
+    recordStationFailure(key);
+    if (wasFlaky !== isFlakyStation(key)) renderStations();
 }
 
 // ===== Last-played station (persisted) =====
@@ -384,6 +490,11 @@ function visibleStationKeys() {
 }
 
 function renderStations() {
+    // Rebuilding via innerHTML wipes scroll position - save it and restore
+    // after, so starring a station or switching stations while scrolled
+    // down doesn't yank the list back to the top.
+    const previousScrollTop = stationSelector.scrollTop;
+
     stationSelector.innerHTML = '';
     const keys = visibleStationKeys();
 
@@ -408,10 +519,14 @@ function renderStations() {
         btn.dataset.station = key;
         btn.setAttribute('aria-label', `Play ${data.name}`);
 
-        const star = document.createElement('span');
+        const star = document.createElement('button');
+        star.type = 'button';
         star.className = 'favorite-star' + (isFav ? ' active' : '');
         star.textContent = isFav ? '★' : '☆';
-        star.title = isFav ? 'Remove from favorites' : 'Add to favorites';
+        const starLabel = isFav ? `Remove ${data.name} from favorites` : `Add ${data.name} to favorites`;
+        star.title = starLabel;
+        star.setAttribute('aria-label', starLabel);
+        star.setAttribute('aria-pressed', String(isFav));
         star.addEventListener('click', (e) => {
             e.stopPropagation();
             toggleFavorite(key);
@@ -426,14 +541,14 @@ function renderStations() {
         details.innerHTML = `
             <span class="station-btn-name">${data.name}</span>
             <span class="station-btn-freq">${data.freq}</span>
-            ${failedStations.has(key) ? '<span class="station-status-note">⚠️ May be down</span>' : ''}
+            ${isFlakyStation(key) ? '<span class="station-status-note">⚠️ May be down</span>' : ''}
         `;
 
         btn.appendChild(star);
         btn.appendChild(icon);
         btn.appendChild(details);
 
-        if (failedStations.has(key)) {
+        if (isFlakyStation(key)) {
             btn.title = 'This station has been unreliable recently - it may take a few tries to connect';
         }
 
@@ -441,6 +556,8 @@ function renderStations() {
 
         stationSelector.appendChild(btn);
     });
+
+    stationSelector.scrollTop = previousScrollTop;
 }
 
 // ===== Search & tabs =====
@@ -460,17 +577,26 @@ tabButtons.forEach(btn => {
 function selectStation(key) {
     if (key === currentStation) return;
 
+    // Invalidate any in-flight play() promise / watchdog timer from the
+    // previous station right away, before touching the audio element.
+    // Without this, pausing/reassigning src below can reject a pending
+    // play() from the old station *after* currentStation has already
+    // changed, causing its stale .catch(retryOrGiveUp) to run a reconnect
+    // cycle against the new station instead - see the race-condition
+    // writeup for the reproduction.
+    playToken++;
     stopWatchdog();
     retryCount = 0;
     streamHealthy = false;
+    isConnecting = false;
 
     if (isPlaying) {
         audioPlayer.pause();
         isPlaying = false;
     }
 
-    // Make sure the button isn't stuck disabled from a prior retry cycle
-    playButton.disabled = false;
+    playButton.classList.remove('connecting');
+    playButton.title = 'Play/Pause';
 
     currentStation = key;
     const data = stations[key];
@@ -487,51 +613,86 @@ function selectStation(key) {
 
     renderStations();
 
-    // Auto-play the newly selected station
-    setTimeout(() => playButton.click(), 300);
+    // Auto-play the newly selected station immediately (synchronously,
+    // still inside the click handler's call stack) rather than via
+    // setTimeout - some mobile browsers only allow audio autoplay when
+    // play() is called directly within the user-gesture chain, and an
+    // artificial delay can silently break that.
+    startPlayback();
 }
 
 // ===== Play / pause =====
 playButton.addEventListener('click', () => {
     if (isPlaying) {
+        playToken++; // invalidate any in-flight watchdog/retry for this attempt
         stopWatchdog();
         retryCount = 0;
+        isConnecting = false;
         audioPlayer.pause();
         playButton.textContent = '▶️';
-        playButton.classList.remove('playing');
+        playButton.classList.remove('playing', 'connecting');
+        playButton.title = 'Play/Pause';
         updateStatus('Paused', '');
         nowPlaying.textContent = 'Paused';
         isPlaying = false;
         return;
     }
+
+    if (isConnecting) {
+        // The button stays tappable during a long backed-off retry cycle
+        // specifically so the user isn't stuck waiting - treat a click here
+        // as "cancel" rather than piling a fresh attempt on top.
+        playToken++;
+        stopWatchdog();
+        retryCount = 0;
+        isConnecting = false;
+        audioPlayer.pause();
+        playButton.classList.remove('connecting');
+        playButton.textContent = '▶️';
+        playButton.title = 'Play/Pause';
+        updateStatus(`Ready to play ${stations[currentStation].name}`, '');
+        nowPlaying.textContent = stations[currentStation].name;
+        return;
+    }
+
     startPlayback();
 });
 
 function startPlayback() {
     const data = stations[currentStation];
+    const myToken = ++playToken;
     retryCount = 0;
     streamHealthy = false;
+    isConnecting = true;
 
     updateStatus('Connecting to stream...', 'loading');
-    playButton.disabled = true;
+    playButton.classList.add('connecting');
+    playButton.title = 'Connecting - tap to cancel';
     nowPlaying.textContent = 'Connecting...';
 
-    armWatchdog();
+    armWatchdog(myToken, RETRY_BASE_TIMEOUT_MS);
 
+    const myAttempt = ++currentAttempt;
     audioPlayer.play().catch(error => {
+        if (myToken !== playToken) return; // superseded by a station switch/pause - ignore
+        if (myAttempt !== currentAttempt) return; // a newer play() call has since been issued - ignore
         console.error('Playback error:', error);
-        retryOrGiveUp();
+        retryOrGiveUp(myToken);
     });
 }
 
 // ===== Buffering watchdog =====
-// If the stream doesn't reach a healthy "playing" state within RETRY_TIMEOUT_MS,
-// automatically reconnect instead of leaving the user stuck on an endless buffer.
-function armWatchdog() {
+// If the stream doesn't reach a healthy "playing" state within the current
+// wait window, automatically reconnect instead of leaving the user stuck on
+// an endless buffer. Every timer/promise callback carries the token that
+// was active when it was scheduled, so a callback that resolves after the
+// user has switched stations (or paused/cancelled) becomes a no-op instead
+// of mutating the wrong station's state.
+function armWatchdog(token, delay) {
     stopWatchdog();
     watchdogTimer = setTimeout(() => {
-        retryOrGiveUp();
-    }, RETRY_TIMEOUT_MS);
+        retryOrGiveUp(token);
+    }, delay);
 }
 
 function stopWatchdog() {
@@ -541,7 +702,8 @@ function stopWatchdog() {
     }
 }
 
-function retryOrGiveUp() {
+function retryOrGiveUp(token) {
+    if (token !== playToken) return; // this attempt has been superseded
     if (streamHealthy) return; // already recovered on its own
 
     retryCount++;
@@ -549,38 +711,45 @@ function retryOrGiveUp() {
 
     if (retryCount > MAX_RETRIES) {
         stopWatchdog();
+        isConnecting = false;
         updateStatus('⚠️ Stream is slow to respond right now. Please try again.', 'error');
         nowPlaying.textContent = 'Connection Error';
-        playButton.disabled = false;
+        playButton.classList.remove('playing', 'connecting');
         playButton.textContent = '▶️';
-        playButton.classList.remove('playing');
+        playButton.title = 'Play/Pause';
         isPlaying = false;
         retryCount = 0;
-        if (!failedStations.has(currentStation)) {
-            failedStations.add(currentStation);
-            renderStations();
-        }
+        handleStationFailure(currentStation);
         return;
     }
 
     updateStatus(`Reconnecting to ${data.name}... (${retryCount}/${MAX_RETRIES})`, 'loading');
-    playButton.disabled = true;
+    isConnecting = true;
+    playButton.classList.add('connecting');
 
     audioPlayer.pause();
     audioPlayer.src = data.url;
     audioPlayer.load();
+    currentAttempt++; // invalidate any still-pending play() promise from the previous attempt
     audioPlayer.play().catch(() => {
         // swallowed - the watchdog timer re-checks health regardless
     });
 
-    armWatchdog();
+    armWatchdog(token, nextRetryDelay(retryCount));
 }
 
 // ===== Volume control (persisted) =====
 function loadVolume() {
-    const raw = localStorage.getItem(STORAGE_KEYS.VOLUME);
-    const value = raw !== null ? parseInt(raw, 10) : 70;
-    return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 70;
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.VOLUME);
+        const value = raw !== null ? parseInt(raw, 10) : 70;
+        return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 70;
+    } catch (e) {
+        // localStorage unavailable (private browsing, sandboxed iframe, etc.)
+        // - fall back instead of throwing, which would otherwise abort the
+        // rest of this script and leave the station list unrendered.
+        return 70;
+    }
 }
 
 const initialVolume = loadVolume();
@@ -602,50 +771,53 @@ volumeSlider.addEventListener('input', (e) => {
 // ===== Audio element events =====
 audioPlayer.addEventListener('waiting', () => {
     streamHealthy = false;
+    isConnecting = true;
+    playButton.classList.add('connecting');
     updateStatus('Buffering...', 'loading');
-    armWatchdog();
+    armWatchdog(playToken, RETRY_BASE_TIMEOUT_MS);
 });
 
 audioPlayer.addEventListener('playing', () => {
     const data = stations[currentStation];
     streamHealthy = true;
     retryCount = 0;
+    isConnecting = false;
     stopWatchdog();
 
     playButton.textContent = '⏸️';
     playButton.classList.add('playing');
-    playButton.disabled = false;
+    playButton.classList.remove('connecting');
+    playButton.title = 'Play/Pause';
     updateStatus(`🎵 Live - ${data.name} is playing!`, 'playing');
     nowPlaying.textContent = `${data.name} Live`;
     isPlaying = true;
 
-    if (failedStations.has(currentStation)) {
-        failedStations.delete(currentStation);
-        renderStations();
-    }
+    handleStationSuccess(currentStation);
 });
 
+// Unified with the watchdog/retry path (rather than only retrying while
+// "mid-connect") so a stream that drops after it was already playing
+// successfully also gets auto-reconnected, matching the advertised
+// "auto-retry buffering" behavior instead of just showing an error and
+// requiring a manual replay click.
 audioPlayer.addEventListener('error', (e) => {
     console.error('Stream error:', e);
     streamHealthy = false;
 
-    if (playButton.disabled) {
-        // We were mid-connect/retry - let the watchdog handle it
-        retryOrGiveUp();
-    } else {
-        updateStatus('❌ Stream error - Please try again', 'error');
-        playButton.disabled = false;
-        playButton.textContent = '▶️';
-        playButton.classList.remove('playing');
-        nowPlaying.textContent = 'Connection Error';
-        isPlaying = false;
-    }
+    // Ignore errors while genuinely idle (nothing playing, no attempt in
+    // flight) - e.g. a stray event tied to the initial unset <audio> src
+    // before the user has ever pressed play.
+    if (!isPlaying && !isConnecting) return;
+
+    retryOrGiveUp(playToken);
 });
 
 audioPlayer.addEventListener('ended', () => {
     stopWatchdog();
+    isConnecting = false;
     playButton.textContent = '▶️';
-    playButton.classList.remove('playing');
+    playButton.classList.remove('playing', 'connecting');
+    playButton.title = 'Play/Pause';
     updateStatus('Stream ended', 'error');
     nowPlaying.textContent = 'Stream Ended';
     isPlaying = false;
@@ -658,10 +830,16 @@ function updateStatus(message, type = '') {
 
 // ===== Keyboard support =====
 document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
-        e.preventDefault();
-        playButton.click();
-    }
+    if (e.code !== 'Space') return;
+
+    // Don't hijack space when the user is typing into a field (e.g. the
+    // station search box) or interacting with a focused button/link that
+    // has its own default space behavior.
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
+
+    e.preventDefault();
+    playButton.click();
 });
 
 // ===== PWA: register service worker =====
